@@ -1,6 +1,6 @@
 // Dr. Kaif service worker: makes the app open instantly and work with no internet.
 // Bump VERSION when you change the app so phones pick up the new files.
-const VERSION = 'drkaif-v2';
+const VERSION = 'drkaif-v3';
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/maskable-512.png', '/icons/apple-touch-icon.png', '/icons/favicon.svg'];
 
 self.addEventListener('install', (event) => {

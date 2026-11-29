@@ -7,7 +7,7 @@ Everything is already inside this folder. You do not need to edit any file.
 
 ---
 
-## Upgrading from an older version (version 2)
+## Upgrading from an older version (version 3)
 
 You already have the GitHub repository, the Codespace and the Cloudflare Worker. Nothing to set up again.
 
@@ -16,7 +16,7 @@ You already have the GitHub repository, the Codespace and the Cloudflare Worker.
 3. Open the **Terminal** and run this one line:
 
 ```bash
-unzip -o dr-kaif.zip && rm dr-kaif.zip && git add -A && git commit -m "Dr. Kaif v2 upgrade" && git push
+unzip -o dr-kaif.zip && rm dr-kaif.zip && git add -A && git commit -m "Dr. Kaif v3 upgrade" && git push
 ```
 
 4. Cloudflare sees the push and publishes the new version by itself (about 1 minute). Your link, your database and your sync code stay exactly the same.
@@ -25,7 +25,15 @@ unzip -o dr-kaif.zip && rm dr-kaif.zip && git add -A && git commit -m "Dr. Kaif 
 Your data is safe: the new version reads the data already saved on your phone and in your cloud sync.
 If `git push` says the remote has new changes, run `git pull --rebase` first and then `git push`.
 
-### What is new in version 2
+### What is new in version 3
+
+- **Planner tab** (calendar icon): Monday-first month calendar, tasks on any date, optional time, multi-day tasks and weekly repeat. Home shows **Next 7 days**.
+- **Icon-only navigation.** No logo anywhere. On phones the bar is hidden and opens from the **+** button with an animation; no bottom strip.
+- **iPad and laptop:** cards pack tightly into 2 to 4 columns without gaps; Consistency and weekly charts are much smaller.
+- **Care is fully editable:** your own routine guide, ready-made routines with a pick-your-steps list, smart tips you can hide or turn off.
+- Every week starts on Monday (calendars, gym days, skin-care weekdays, heat map).
+
+### What was new in version 2
 
 - Meals, combos, supplements, logs: **edit (pencil) and delete (X) are always visible**; tap a row to edit; **Undo** after every delete.
 - **Customize** (Settings) and the **+ button**: build your own checkmarks, counters, numbers and notes; choose what the + menu shows; hide Home cards.

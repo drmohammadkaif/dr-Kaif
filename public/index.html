@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dr. Kaif</title>
 <meta name="apple-mobile-web-app-title" content="Dr. Kaif"><meta name="application-name" content="Dr. Kaif"><meta name="theme-color" content="#E9EAEC">
-<meta name="description" content="Dr. Kaif: study, gym, skin care and internship planner that works offline.">
 <link rel="manifest" href="/manifest.webmanifest">
+<meta name="description" content="Dr. Kaif: study, gym, skin care and internship planner that works offline.">
 <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -785,6 +785,91 @@ html.dark .tgl i{background:#ffffff2a}
 .sc .row.sp>b{order:2;flex:1 0 100%;min-width:0}
 html.dark .card:not(.tint):not(.hero):not(.hscore) .big{color:var(--ink)}
 html.dark .card:not(.tint):not(.hero) [style*="color:#16181D"],html.dark .card:not(.tint):not(.hero) [style*="color:#0F172A"]{color:var(--ink)!important}
+/* ===== v12: no logo, icon-only nav, phone nav lives in the + button, masonry layout, planner ===== */
+.navlogo,.logo,.sp-logo{display:none!important}
+
+/* ---- icon-only navigation ---- */
+nav button{font-size:0!important;line-height:0}
+nav button b{display:grid;place-items:center;height:auto;font-size:0}
+nav button b .i{width:22px;height:22px}
+
+/* ---- tablet / laptop: pill at the top, dense masonry columns ---- */
+@media(min-width:700px){
+  nav{position:fixed;top:14px;bottom:auto;left:0;right:0;margin:0 auto;width:max-content;max-width:calc(100% - 24px);flex-direction:row;justify-content:center;padding:5px;gap:2px;border:0;border-radius:999px;transform:none;opacity:1;visibility:visible;pointer-events:auto}
+  nav button{display:flex;align-items:center;justify-content:center;padding:10px 18px;border-radius:999px;gap:0;opacity:1;transform:none}
+  nav button b .i{width:21px;height:21px}
+  #app{margin:0 auto;max-width:1400px;padding:84px 24px 40px}
+  body{padding-bottom:40px}
+  #fab{right:24px;bottom:24px}
+  #float{left:24px;right:auto;bottom:24px;max-width:420px}
+  .cols{display:block!important;columns:2;column-gap:12px}
+  .cols>*{break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid;margin:0 0 12px!important;width:100%;box-sizing:border-box}
+  .cols>h1,.cols>h2,.cols>.seg,.cols>.sub,.cols>.row,.cols>.g2,.cols>.g3,.cols>.card.hscore{column-span:all}
+  .cols>.card.full:not(.hscore){column-span:none}
+  .cols>h2{margin:10px 0 10px!important;break-after:avoid}
+}
+@media(min-width:1150px){.cols{columns:3}}
+@media(min-width:1900px){.cols{columns:4}}
+
+/* ---- phone: no bottom bar; the nav grows out of the + button ---- */
+@media(max-width:699px){
+  nav{position:fixed;top:auto;left:16px;right:auto;margin:0;width:calc(100vw - 112px);max-width:290px;bottom:calc(23px + env(safe-area-inset-bottom,0px));padding:5px;gap:0;border:0;border-radius:999px;
+    transform-origin:100% 50%;transform:translateX(34px) scale(.35);opacity:0;visibility:hidden;pointer-events:none;
+    transition:transform .5s cubic-bezier(.34,1.56,.64,1),opacity .18s,visibility 0s .5s;z-index:31}
+  body.fabopen nav{transform:none;opacity:1;visibility:visible;pointer-events:auto;transition:transform .5s cubic-bezier(.34,1.56,.64,1),opacity .2s,visibility 0s}
+  nav button{flex:1 1 0;min-width:0;padding:8px 0;opacity:0;transform:scale(.3);transition:transform .45s cubic-bezier(.34,1.56,.64,1),opacity .2s,color .3s}
+  body.fabopen nav button{opacity:1;transform:none;transition-delay:calc(var(--k,0)*38ms + 60ms),calc(var(--k,0)*38ms + 60ms),0s}
+  body.fabopen nav button:active{transform:scale(.88);transition-delay:0s;transition-duration:.08s}
+  #fab{right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+  #float{top:calc(10px + env(safe-area-inset-top,0px));bottom:auto;left:12px;right:12px}
+  body{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+}
+
+/* ---- smaller, tidier cards on big screens ---- */
+.hw{height:96px;margin-top:12px}
+.slp{height:84px}
+.glass{width:58px;height:78px}
+.hm{grid-template-rows:none;grid-auto-flow:row;grid-template-columns:repeat(7,1fr);grid-auto-columns:auto;gap:5px;margin-top:8px;max-width:230px}
+.hm i{border-radius:5px;aspect-ratio:1}
+.hmh{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px;max-width:230px;text-align:center;font-size:10px;font-weight:600;color:var(--mut)}
+.hm-k{margin-top:8px}
+.card.hs{padding:14px}
+
+/* ---- planner ---- */
+.pcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
+.pcal .wh{font-size:11px;font-weight:700;letter-spacing:.06em;text-align:center;color:var(--mut);padding:2px 0 4px}
+.pcal button{position:relative;border:0;background:transparent;color:var(--ink);aspect-ratio:1/1;max-height:52px;min-height:38px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:600 14px/1 inherit;font-family:inherit;transition:transform .35s cubic-bezier(.34,1.56,.64,1),background .2s,color .2s}
+.pcal button:active{transform:scale(.88);transition-duration:.08s}
+.pcal button.o{color:var(--mut);opacity:.45}
+.pcal button.t{box-shadow:inset 0 0 0 2px var(--coral)}
+.pcal button.s{background:var(--ink);color:#fff;opacity:1}
+.pcal button.s.t{box-shadow:none;background:var(--coral)}
+.pcal button.e{visibility:hidden;pointer-events:none}
+.pcal .dts{display:flex;gap:3px;height:5px}
+.pcal .dts u{width:5px;height:5px;border-radius:50%;background:var(--coral);display:block;text-decoration:none}
+.pcal .dts u.dn{background:#10B981}
+.pcal button.s .dts u{background:#fff}
+.pnav{display:flex;align-items:center;gap:6px}
+.pnav h3{flex:1;margin:0;font-size:17px}
+.pdr{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);border-radius:0;width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;font:inherit;color:inherit}
+.pdr:last-child{border-bottom:0}
+.pdr .dd{width:46px;flex:none;text-align:center;line-height:1.15}
+.pdr .dd b{display:block;font-size:19px;font-weight:600}
+.pdr .dd span{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.pdr.t .dd b{color:var(--coral)}
+.pdr .pm{flex:1;min-width:0}
+.pdr .pm .ln{display:flex;align-items:center;gap:6px;min-width:0}
+.pdr .pm .ln span.tx3{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pdr .pm .ln.dn span.tx3{text-decoration:line-through;opacity:.55}
+.pdr .none{color:var(--mut);font-size:13px}
+.n7 .more{margin-top:8px}
+html.dark .pcal button.s{background:#F1F2F4;color:#16181D}
+html.dark .pcal button.s .dts u{background:#16181D}
+.cgl{display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.cgl:last-child{border-bottom:0}
+.cgl .tx2{flex:1;min-width:0;white-space:pre-wrap;line-height:1.45}
+.tipx{display:flex;align-items:flex-start;gap:8px;padding:6px 0}
+.tipx .lnk{flex:1}
 </style>
 </head>
 <body>
@@ -866,7 +951,7 @@ const $=s=>document.querySelector(s),
 const e=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 
 const COL=['#0D9488','#D97706','#7C3AED','#EA580C','#0EA5E9','#DB2777','#16A34A','#DC2626'],
-  TABS=[['dash','⟦home⟧','Home','home'],['study','⟦book⟧','Study','study'],['gym','⟦dumbbell⟧','Gym & Diet','gym'],['int','⟦hospital⟧','Internship','int'],['set','⟦gear⟧','Settings','set']];
+  TABS=[['dash','⟦home⟧','Home','home'],['plan','⟦calendar⟧','Planner','home'],['study','⟦book⟧','Study','study'],['gym','⟦dumbbell⟧','Gym & Diet','gym'],['int','⟦hospital⟧','Internship','int'],['set','⟦gear⟧','Settings','set']];
 
 const SUB=['Anatomy','Physiology','Biochemistry','Pathology','Pharmacology','Microbiology','Forensic Med','PSM','ENT','Ophthalmology','Medicine','Surgery','OBGYN','Pediatrics','Orthopaedics','Dermatology','Psychiatry','Anaesthesia','Radiology'],
   STG=['Read','R1','R2','R3'],
@@ -1431,7 +1516,7 @@ const careList=()=>S.care.steps.map((s,i)=>({s,i})).filter(o=>careDue(o.s)),care
 function careStreak(){const f=d=>{const due=S.care.steps.filter(x=>x.r&&x.r.t!=='every'&&careDue(x,d));return due.length?due.every(x=>x.h.includes(d)):null};let s=0,i=f(td())===true?0:1;for(;i<120;i++){const r=f(td(-i));if(r===null)continue;if(r)s++;else break}return s}
 function careTog(i){const s=S.care.steps[i];if(!s)return;const k=s.h.indexOf(td());if(k>=0)s.h.splice(k,1);else{s.h.push(td());const L=careList();if(L.length&&L.every(careDone)){boom();toast('Skin care routine complete');fd('Care routine completed ('+L.length+' steps)');fire('care')}}s.h=s.h.slice(-180);save();render()}
 const prodExp=p=>p.opened?ad(p.opened,Math.round((+p.pao||12)*30.4)):'';
-const repTxt=r=>!r||r.t==='daily'?'Every day':r.t==='days'?(r.days||[]).slice().sort().map(d=>WD[d]).join(', '):'Every '+(r.n||1)+' days';
+const repTxt=r=>!r||r.t==='daily'?'Every day':r.t==='days'?(r.days||[]).slice().sort((a,b)=>(a+6)%7-(b+6)%7).map(d=>WD[d]).join(', '):'Every '+(r.n||1)+' days';
 function careTips(){const t=[],st=S.care.steps,ret=/retin|tretinoin|adapalene/i,acid=/aha|bha|glycolic|salicylic|lactic|exfoliat|peel/i;
 if(!st.some(x=>/sunscreen|spf/i.test(x.n)&&x.w!=='PM'))t.push('Add a daily sunscreen (SPF 30+) to your morning routine. It is the most protective step against pigmentation and ageing.');
 if(!st.some(x=>/moistur/i.test(x.n)))t.push('Add a moisturizer. Even oily skin needs a light one to keep its barrier healthy.');
@@ -1446,7 +1531,7 @@ form(i!=null?'Edit care step':'Add care step',[
 {k:'n',l:'Step (e.g. Face wash, Face pack)',t:'text',r:1,v:x.n},{k:'cat',l:'Category',t:'sel',o:CARE_CATS,v:x.cat},
 {k:'w',l:'When',t:'sel',o:[['AM','Morning'],['PM','Night'],['Anytime','Anytime']],v:x.w},
 {k:'rt',l:'Repeat',t:'sel',o:[['daily','Every day'],['days','Selected weekdays'],['every','Every N days']],v:x.r.t},
-{k:'days',l:'Weekdays (used for “Selected weekdays”)',t:'multi',o:WD.map((d,j)=>[String(j),d]),v:(x.r.days||[]).map(String)},
+{k:'days',l:'Weekdays (used for “Selected weekdays”)',t:'multi',o:[1,2,3,4,5,6,0].map(j=>[String(j),WD[j]]),v:(x.r.days||[]).map(String)},
 {k:'en',l:'N days (used for “Every N days”)',t:'num',v:x.r.n||3},{k:'product',l:'Product (optional)',t:'text',v:x.product},{k:'note',l:'Note (optional)',t:'text',v:x.note}],
 o=>{const r={t:o.rt,days:(o.days||[]).map(Number),n:Math.max(1,+o.en||3)};if(o.rt==='days'&&!r.days.length){toast('Choose at least one weekday');return false}
 const rec={n:o.n,cat:o.cat,w:o.w,r,product:o.product,note:o.note,h:i!=null?S.care.steps[i].h:[]};if(i!=null)S.care.steps[i]=rec;else S.care.steps.push(rec)},i!=null?'Save':'Add')}
@@ -1459,10 +1544,9 @@ form(i!=null?'Edit skin log':'Log my skin',[{k:'d',l:'Date',t:'date',v:x.d},{k:'
 o=>{const r={d:o.d||td(),feel:+o.feel,concerns:o.concerns,note:o.note,img:o.img};if(i!=null)S.care.log[i]=r;else S.care.log.push(r);S.care.log.sort((a,b)=>a.d<b.d?-1:1);fd('Skin log saved ('+r.feel+'/5)')},i!=null?'Save':'Add')}
 function care(){const L=careList(),done=L.filter(careDone).length,slots=[['AM','Morning'],['PM','Night'],['Anytime','Anytime']],all=S.care.steps.map((s,i)=>({s,i})),lg=S.care.log.slice(-10),pts=lg.map((x,j)=>`${lg.length>1?j/(lg.length-1)*280:140},${70-(x.feel-1)/4*60}`).join(' ');
 return`<div class="card">${hd('Today’s care · '+done+'/'+L.length,'careStepForm()')}${bar(L.length?done/L.length:0,S.th.gym,'Progress',careStreak()+'-day streak')}${L.length?slots.map(([w,nm])=>{const g=L.filter(o=>o.s.w===w);return g.length?`<div class="dh">${nm}</div>${g.map(o=>`<div class="chk ${careDone(o)?'d':''}"><div class="box" onclick="careTog(${o.i})">${careDone(o)?'⟦check⟧':''}</div><div style="flex:1;min-width:0"><div class="tx"><b>${e(o.s.n)}</b></div><div class="sub">${[o.s.product,o.s.note].filter(Boolean).map(e).join(' · ')}</div></div></div>`).join('')}`:''}).join(''):'<div class="sub" style="margin-top:6px">Nothing is due today. Tap + to add a step.</div>'}</div>
-<div class="card"><h3>⟦bulb⟧ Smart tips</h3>${careTips().map(x=>`<div class="lnk">${e(x)}</div>`).join('')}</div>
+${careTipsCard()}
 <div class="card">${hd('My routine ('+all.length+')','careStepForm()','','care')}${all.length?slots.map(([w,nm])=>{const g=all.filter(o=>o.s.w===w);return g.length?`<div class="dh">${nm}</div>${g.map(o=>`<div class="rw"><div class="rm"><b>${e(o.s.n)}</b> <span class="tag">${e(o.s.cat||'Face')}</span><div class="sub">${repTxt(o.s.r)}${o.s.product?' · '+e(o.s.product):''}</div></div>${ed('care')?`<button class="ic" onclick="careStepForm(${o.i})" aria-label="Edit">⟦pencil⟧</button><button class="ic" onclick="D('care.steps',${o.i})" aria-label="Delete">⟦x⟧</button>`:''}</div>`).join('')}`:''}).join(''):'<div class="sub">No steps yet.</div>'}</div>
-<div class="card"><details><summary>Suggested routines & guide</summary><div class="sub" style="margin:8px 0">Pick your skin type to add a ready-made routine (your own steps are kept). Current type: <b>${e(S.care.type||'—')}</b></div><div class="row wrap">${[...Object.keys(SKIN_T),'Add-ons'].map(k=>`<button class="chip" onclick="careTpl('${k}')">${k}</button>`).join('')}</div>
-<div class="sub" style="margin-top:10px;line-height:1.6">• Order: cleanser, serum, moisturizer, sunscreen (thin to thick).<br>• Sunscreen every morning, SPF 30–50, reapply every 2–3 hours outdoors.<br>• Add only one new active at a time; patch test behind the ear for 24–48 hours.<br>• Retinoids at night, start with 2 nights a week; do not combine with strong acids on the same night.<br>• Wash at most twice a day with lukewarm water.<br>• Exfoliate 1–3 times a week by skin type; face masks 1–2 times a week.<br>• Change your pillowcase weekly and keep hands off pimples.<br>• Sleep 7–8 hours and drink enough water.<br>• See a dermatologist for cystic acne, a sudden rash, or a changing mole.</div></details></div>
+${careGuideCard()}
 <div class="card">${hd('Products ('+S.care.products.length+')','careProdForm()','','prod')}${S.care.products.map((p,i)=>{const x=prodExp(p),dl=x?dd(x):null;return`<div class="rw"><div class="rm"><b>${e(p.n)}</b> <span class="tag">${e(p.ty)}</span><div class="sub">${p.opened?'Opened '+p.opened:'Not opened'}${p.price?' · ₹'+p.price:''}${p.note?' · '+e(p.note):''}</div>${dl!==null?`<div class="sub" style="color:${dl<=30?'#DC2626':'inherit'}">${dl<0?'Expired '+(-dl)+' days ago':dl+' days left'}</div>`:''}</div>${ed('prod')?`<button class="ic" onclick="careProdForm(${i})" aria-label="Edit">⟦pencil⟧</button><button class="ic" onclick="D('care.products',${i})" aria-label="Delete">⟦x⟧</button>`:''}</div>`}).join('')||'<div class="sub" style="margin-top:6px">Track opening dates so nothing is used past its expiry.</div>'}</div>
 <div class="card">${hd('Skin log','careLogForm()','','skin')}${lg.length>1?`<svg viewBox="0 0 280 80" style="width:100%;margin:8px 0"><polyline points="${pts}" fill="none" stroke="${S.th.gym}" stroke-width="3" stroke-linecap="round"/></svg>`:''}${recList('skin','Log your skin once a week to track progress.')}</div>`}
 function careHome(){const L=careList(),done=L.filter(careDone).length;return`<div class="card">${hd('⟦sparkle⟧ Skin care','',`<button class="chip" onclick="gs='c';go('gym')">Open</button>`)}${bar(L.length?done/L.length:0,S.th.gym,done+' of '+L.length+' steps today',careStreak()+'-day streak')}${L.slice(0,5).map(o=>`<div class="chk ${careDone(o)?'d':''}"><div class="box" onclick="careTog(${o.i})">${careDone(o)?'⟦check⟧':''}</div><span class="tx" style="flex:1">${e(o.s.n)} <span class="sub">${o.s.w==='AM'?'Morning':o.s.w==='PM'?'Night':''}</span></span></div>`).join('')}</div>`}
@@ -2813,7 +2897,7 @@ function bodyTab(){
   S.hist.filter(h=>h.d>=td(-28)).forEach(h=>(h.sk||[]).forEach(n=>sk[n]=(sk[n]||0)+1));
   const ws=bl.map(b=>b.w),mn=Math.min(...ws,m.wt)-1,mx=Math.max(...ws,m.wt)+1,span=Math.max(0.5,mx-mn);
   const pts=bl.map((b,i)=>`${bl.length>1?i/(bl.length-1)*280:140},${70-(b.w-mn)/span*60}`).join(' '),
-    first=new Date(g.days[0]+'T12:00').getDay();
+    first=(new Date(g.days[0]+'T12:00').getDay()+6)%7;
 
   return`<div class="card">${hd('Body profile','',`<button class="ic" onclick="profileForm()">⟦pencil⟧</button>`)}<div class="sub" style="margin-top:6px">${m.age} yrs · ${m.sex==='M'?'Male':'Female'} · ${m.ht} cm · ${m.wt} kg · neck ${m.neck} · waist ${m.waist} · hip ${m.hip}</div></div>
   <div class="card"><div class="row sp wrap"><h3>Body report</h3><span class="tag" style="background:${B.cat[1]}22;color:${B.cat[1]}">${B.cat[0]}</span></div>
@@ -2832,7 +2916,7 @@ function bodyTab(){
   </div>
   <div class="card">${hd('Weight & measurements','blForm()','','bl')}<svg viewBox="0 0 280 80" style="width:100%;margin:8px 0">${bl.length>1?`<polyline points="${pts}" fill="none" stroke="${gy}" stroke-width="3" stroke-linecap="round"/>`:''}${bl.map((b,i)=>`<circle cx="${bl.length>1?i/(bl.length-1)*280:140}" cy="${70-(b.w-mn)/span*60}" r="4" fill="${gy}"/>`).join('')}</svg>${recList('bl')}</div>
   <div class="card" style="--gy:${gy};--gyt:${tx(gy)}"><h3>Gym consistency</h3><div class="sub">Choose your training days (tap)</div>
-    <div class="row wrap" style="margin:6px 0">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map((d,i)=>`<button class="chip ${S.sched.includes(i)?'on':''}" onclick="togSched(${i})">${d}</button>`).join('')}</div>
+    <div class="row wrap" style="margin:6px 0">${[1,2,3,4,5,6,0].map(i=>`<button class="chip ${S.sched.includes(i)?'on':''}" onclick="togSched(${i})">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][i]}</button>`).join('')}</div>
     <div class="g3">
       <div class="tile"><b>${g.wn}/${g.wp}</b><span class="sub">this week</span></div>
       <div class="tile"><b>${g.adh}%</b><span class="sub">28-day adherence</span></div>
@@ -2841,7 +2925,7 @@ function bodyTab(){
       <div class="tile"><b>${S.hist.length}</b><span class="sub">total sessions</span></div>
       <div class="tile"><b>${S.hist.length?Math.round(S.hist.reduce((a,h)=>a+h.vol,0)/S.hist.length):0}</b><span class="sub">avg volume kg</span></div>
     </div>
-    <div class="cal">${DL.map(x=>`<b class="sub">${x}</b>`).join('')}${'<i></i>'.repeat(first)}${g.days.map(d=>`<span class="cd ${trained(d)?'t':g.pl(d)&&d<td()?'m':g.pl(d)?'p':''}">${+d.slice(8)}</span>`).join('')}</div>
+    <div class="cal">${['M','T','W','T','F','S','S'].map(x=>`<b class="sub">${x}</b>`).join('')}${'<i></i>'.repeat(first)}${g.days.map(d=>`<span class="cd ${trained(d)?'t':g.pl(d)&&d<td()?'m':g.pl(d)?'p':''}">${+d.slice(8)}</span>`).join('')}</div>
     <div class="sub" style="margin-top:6px">Filled = trained · red = planned but missed · dashed = planned today/ahead</div>
   </div>
   <div class="card"><h3>This week: working sets per muscle</h3><div class="sub">Hypertrophy sweet spot: 10–15 sets/week</div>
@@ -3087,8 +3171,7 @@ function set(){
     <div class="sub" style="margin:12px 0 4px">Or choose a colour for each section</div>
     ${[['home','Home'],['study','Study'],['gym','Gym & Diet'],['int','Internship'],['set','Settings']].map(a=>`<div class="row sp" style="margin:6px 0"><span>${a[1]}</span><span class="row">${COL.map(c=>`<button class="swt ${S.th[a[0]]===c?'sel':''}" style="background:${c}" onclick="P('th.${a[0]}','${c}',1)"></button>`).join('')}<input type="color" class="swc" value="${S.th[a[0]]}" onchange="P('th.${a[0]}',this.value,1)"></span></div>`).join('')}
     <div class="row sp" style="margin-top:8px"><span>Compact layout</span><button class="chip ${S.cmp?'on':''}" onclick="P('cmp',${S.cmp?0:1},1)">${S.cmp?'ON':'OFF'}</button></div>
-    <div class="row sp" style="margin-top:10px"><span>App logo</span><span class="row">${logo()}<label class="chip up">Upload<input type="file" accept="image/*" onchange="setLogo(this)"></label><button class="chip" onclick="S.logo='';save();setFavicon();render()">Reset</button></span></div>
-  </div>
+      </div>
   ${syncCard()}
   <div class="card"><h3>Data & safety</h3>
     <div class="sub" style="margin:6px 0">App data: ${kb} KB · Photos & files: ${mb} KB (kept separately on this device)</div>
@@ -3138,14 +3221,14 @@ function updateRestPill(){
 function render(){
   if(!S||typeof S!=='object')return;
   try{
-    const k=tab==='dash'?'home':tab,c=S.th[k],r=document.documentElement.style;
+    const k=tab==='dash'||tab==='plan'?'home':tab,c=S.th[k],r=document.documentElement.style;
     r.setProperty('--ac',c);
     r.setProperty('--act',tx(c));
-    $('#app').innerHTML='<div class="cols">'+({dash,study,gym,int,set}[tab])()+'</div>';
+    $('#app').innerHTML='<div class="cols">'+({dash,study,gym,int,set,plan:planTab}[tab])()+'</div>';
   }catch(x){
     $('#app').innerHTML=`<div class="card"><b>Something went wrong</b><div class="sub" style="margin:6px 0">${e(x.message)}</div><button class="btn" onclick="repair()">Repair data (reset demo)</button></div>`;
   }
-  $('#nav').innerHTML='<div class="navlogo">'+logo()+'</div>'+TABS.map(x=>`<button class="${tab===x[0]?'on':''}" style="--c:${S.th[x[3]]}" onclick="go('${x[0]}')"><b>${x[1]}</b>${x[2]}</button>`).join('');
+  $('#nav').innerHTML=TABS.map(x=>`<button class="${tab===x[0]?'on':''}" style="--c:${S.th[x[3]]}" onclick="go('${x[0]}')"><b>${x[1]}</b></button>`).join('');
   updateRestPill();
   document.body.classList.toggle('cmp',!!S.cmp);
   fitCheck();
@@ -3304,10 +3387,10 @@ if(matchMedia('(hover:hover)').matches&&!RM){const g=document.createElement('div
 /* ===== extras v5: heatmap, focus mode, magnetic FAB, haptics ===== */
 (function(){
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,HV=matchMedia('(hover:hover)').matches;let lastT=null,first=true;const _r=render;
-function heat(ch,base){const days=[...Array(35)].map((_,i)=>td(i-34)),v=days.map(d=>sumLog(()=>1,d)),g=Math.max(1,S.goal||60),pad=new Date(days[0]+'T12:00').getDay(),on=v.filter(m=>m>0).length;
+function heat(ch,base){const days=[...Array(35)].map((_,i)=>td(i-34)),v=days.map(d=>sumLog(()=>1,d)),g=Math.max(1,S.goal||60),pad=(new Date(days[0]+'T12:00').getDay()+6)%7,on=v.filter(m=>m>0).length;
  const cells='<i style="visibility:hidden"></i>'.repeat(pad)+v.map((m,i)=>{const l=m===0?0:m<g*.4?1:m<g*.8?2:m<g*1.2?3:4;return`<i class="l${l}${days[i]===td()?' td':''}" style="--i:${i}" title="${days[i]} · ${m} min"></i>`}).join('');
- const d=document.createElement('div');d.className='card full'+(ch?' anim':'');
- d.innerHTML=`<div class="row sp"><h3>${I('flame')}Consistency</h3><span class="tag">${streak()}-day streak</span></div><div class="sub">${on} of the last 35 days studied</div><div class="hm" style="--base:${base}ms">${cells}</div><div class="hm-k">Less <i></i><i class="l1" style="background:#f04e3040"></i><i style="background:#f04e3080"></i><i style="background:#f04e30c0"></i><i style="background:#F04E30"></i> More</div>`;return d}
+ const d=document.createElement('div');d.className='card'+(ch?' anim':'');
+ d.innerHTML=`<div class="row sp"><h3>${I('flame')}Consistency</h3><span class="tag">${streak()}-day streak</span></div><div class="sub">${on} of the last 35 days studied</div><div class="hmh">${['M','T','W','T','F','S','S'].map(x=>`<span>${x}</span>`).join('')}</div><div class="hm" style="--base:${base}ms">${cells}</div><div class="hm-k">Less <i></i><i class="l1" style="background:#f04e3040"></i><i style="background:#f04e3080"></i><i style="background:#f04e30c0"></i><i style="background:#F04E30"></i> More</div>`;return d}
 render=function(){const ch=lastT!==tab;_r.apply(this,arguments);try{if(tab==='dash'){const cols=document.querySelector('#app .cols');if(cols)cols.insertBefore(heat(ch,first?1500:350),cols.children[5]||null)}}catch(x){}lastT=tab;first=false};
 /* focus mode */
 const C=2*Math.PI*88;let D=25,tot=1500,left=1500,run=false,iv=null;
@@ -3604,7 +3687,7 @@ window.__plMove=()=>{
   save();render();toast(u.length+' task'+(u.length>1?'s':'')+' moved to today');
 };
 function planCard2(){
-  S.pl=S.pl||{};Object.keys(S.pl).forEach(k=>{if(k<td(-14))delete S.pl[k]});
+  S.pl=S.pl||{};Object.keys(S.pl).forEach(k=>{if(k<td(-180))delete S.pl[k]});
   const a=S.pl[td()]||[],done=a.filter(x=>x.d).length,
     items=a.map((x,i)=>({x,i})).sort((p,q)=>(p.x.t||'99:99')<(q.x.t||'99:99')?-1:(p.x.t||'99:99')>(q.x.t||'99:99')?1:p.i-q.i),
     carry=(S.pl[td(-1)]||[]).filter(x=>!x.d).length;
@@ -3680,7 +3763,7 @@ addEventListener('keydown',ev=>{if(ev.key==='Escape'&&document.getElementById('r
 })();
 
 /* ---- swipe between tabs + directional transitions ---- */
-const ORDER=['dash','study','gym','int','set'];
+const ORDER=['dash','plan','study','gym','int','set'];
 const setDir=d=>{document.documentElement.dataset.dir=d;setTimeout(()=>{delete document.documentElement.dataset.dir},800)};
 (function(){
   const nav=document.getElementById('nav');
@@ -3888,6 +3971,7 @@ const HC=[
  ['readiness','Readiness',c=>/readiness/i.test(c.textContent.slice(0,90))],
  ['trackers','My trackers',c=>c.dataset.v==='trk'],
  ['plan','Today’s plan',c=>H3(c)==='Today’s plan'],
+ ['n7','Next 7 days',c=>c.classList.contains('n7')],
  ['week','This week chart',c=>H3(c)==='This week'],
  ['insights','Weekly insights',c=>/insights/.test(H3(c))],
  ['mood','Mood log',c=>/How are you feeling/.test(H3(c))],
@@ -4108,6 +4192,178 @@ render=function(){
 })();
 
 </script>
+<script id="v12js">
+/* ===== v12: planner (calendar), next-7-days, editable care guide, nav behaviour ===== */
+(function(){
+const mk=(c,h)=>{const d=document.createElement('div');d.className=c;d.innerHTML=h;return d};
+const H3=c=>((c.querySelector('h3')||{}).textContent||'').trim();
+const dt=s=>new Date(s+'T12:00');
+const addDays=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return d.toLocaleDateString('en-CA')};
+const wdShort=s=>dt(s).toLocaleDateString('en',{weekday:'short'});
+const fmtLong=s=>dt(s).toLocaleDateString('en',{weekday:'long',day:'numeric',month:'long'});
+const fmtShort=s=>dt(s).toLocaleDateString('en',{weekday:'short',day:'numeric',month:'short'});
+const monOf=s=>addDays(s,-((dt(s).getDay()+6)%7));
+const tcmp=(a,b)=>((a.x.t||'99:99')<(b.x.t||'99:99')?-1:(a.x.t||'99:99')>(b.x.t||'99:99')?1:a.i-b.i);
+const normT=v=>{const m=/^(\d{1,2}):(\d{2})$/.exec(v||'');return m&&+m[1]<24&&+m[2]<60?String(m[1]).padStart(2,'0')+':'+m[2]:''};
+const PL=()=>(S.pl=S.pl||{});
+let PD=null,PM=null;
+
+/* ---------- Planner tab ---------- */
+window.planTab=function(){
+  const pl=PL();
+  if(!PD)PD=td();
+  if(!PM)PM=PD.slice(0,7);
+  const [y,m]=PM.split('-').map(Number),first=new Date(y,m-1,1),lead=(first.getDay()+6)%7,dim=new Date(y,m,0).getDate();
+  let cells='';
+  for(let i=0;i<lead;i++)cells+='<button class="e" tabindex="-1" aria-hidden="true"></button>';
+  for(let d=1;d<=dim;d++){
+    const ds=y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0'),a=pl[ds]||[],pend=a.filter(x=>!x.d).length,dn=a.length-pend;
+    const dots=(pend?'<u></u>':'')+(dn?'<u class="dn"></u>':'')+(a.length>3?'<u></u>':'');
+    cells+=`<button class="${ds===td()?'t ':''}${ds===PD?'s':''}" onclick="__pS('${ds}')" aria-label="${fmtLong(ds)}${a.length?', '+a.length+' tasks':''}">${d}<span class="dts">${dots}</span></button>`;
+  }
+  const A=(pl[PD]||[]).map((x,i)=>({x,i})).sort(tcmp),done=A.filter(o=>o.x.d).length;
+  const wk=monOf(PD);
+  const weekRows=[...Array(7)].map((_,k)=>{
+    const d=addDays(wk,k),a=(pl[d]||[]).map((x,i)=>({x,i})).sort(tcmp);
+    return`<button class="pdr ${d===td()?'t':''}" onclick="__pS('${d}')"><div class="dd"><span>${wdShort(d)}</span><b>${+d.slice(8)}</b></div><div class="pm">${a.length?a.slice(0,2).map(o=>`<div class="ln ${o.x.d?'dn':''}"><span class="tx3">${o.x.t?'<span class="sub">'+o.x.t+'</span> ':''}${e(o.x.n)}</span></div>`).join('')+(a.length>2?`<div class="sub">+${a.length-2} more</div>`:''):'<span class="none">Free</span>'}</div>${a.length?`<span class="tag">${a.filter(o=>o.x.d).length}/${a.length}</span>`:''}</button>`;
+  }).join('');
+  const title=first.toLocaleDateString('en',{month:'long',year:'numeric'});
+  return`<div class="card"><div class="pnav"><h3>${e(title)}</h3><button class="chip sm" onclick="__pToday()">Today</button><button class="ic" aria-label="Previous month" onclick="__pMo(-1)">‹</button><button class="ic" aria-label="Next month" onclick="__pMo(1)">›</button></div>
+  <div class="pcal">${['M','T','W','T','F','S','S'].map(x=>`<div class="wh">${x}</div>`).join('')}${cells}</div></div>
+  <div class="card"><div class="row sp hd"><h3>${fmtLong(PD)}</h3><span class="tag">${A.length?done+'/'+A.length+' done':'No tasks'}</span></div>
+  ${A.length?`<div class="bar" style="margin:8px 0 4px"><i style="width:${Math.round(done/A.length*100)}%"></i></div>`:''}
+  ${A.map(o=>{const x=o.x;return`<div class="chk ${x.d?'d':''}"><div class="box" onclick="__pTog('${PD}',${o.i})" role="checkbox" aria-checked="${x.d?'true':'false'}">${x.d?I('check'):''}</div><div style="flex:1;min-width:0"><div class="tx">${e(x.n)}</div>${x.l>1?`<div class="sub">Day ${x.i||1} of ${x.l}${x.e?' · until '+fmtShort(x.e):''}</div>`:''}</div>${x.t?`<span class="tag">${e(x.t)}</span>`:''}<button class="ic" aria-label="Edit" onclick="__pEdit('${PD}',${o.i})">${I('pencil')}</button><button class="ic" aria-label="Delete" onclick="__pDel('${PD}',${o.i})">${I('x')}</button></div>`}).join('')||'<div class="sub" style="margin:8px 0">Nothing planned for this day.</div>'}
+  <div class="row wrap" style="margin-top:10px"><button class="btn s" onclick="__pAdd('${PD}')">${I('plus')} Add task</button></div></div>
+  <div class="card"><div class="row sp hd"><h3>Week of ${fmtShort(wk)}</h3></div>${weekRows}</div>`;
+};
+window.__pS=d=>{PD=d;PM=d.slice(0,7);render()};
+window.__pMo=n=>{const [y,m]=PM.split('-').map(Number),x=new Date(y,m-1+n,1);PM=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0');
+  if(PD.slice(0,7)!==PM)PD=PM+'-01';render()};
+window.__pToday=()=>{PD=td();PM=PD.slice(0,7);render()};
+window.__pOpen=d=>{PD=d;PM=d.slice(0,7);go('plan')};
+window.__pTog=(d,i)=>{const a=PL()[d];if(!a||!a[i])return;a[i].d=a[i].d?0:1;
+  if(a[i].d&&a.length>1&&a.every(x=>x.d)){try{boom()}catch(x){}toast('All done for the day')}save();render()};
+window.__pAdd=d=>{
+  form('Add task',[
+    {k:'n',l:'Task',t:'text',r:1,p:'e.g. Pharmacology MCQs'},
+    {k:'dt',l:'Date',t:'date',v:d||td(),r:1},
+    {k:'t',l:'Time (optional, 24 h, e.g. 09:30)',t:'text'},
+    {k:'len',l:'Lasts (days)',t:'num',v:1},
+    {k:'wk',l:'Repeat every week for (weeks, 0 = no repeat)',t:'num',v:0}],
+  o=>{
+    const len=Math.min(60,Math.max(1,Math.round(+o.len||1))),wk=Math.min(26,Math.max(0,Math.round(+o.wk||0))),pl=PL(),t=normT(o.t);
+    for(let w=0;w<=wk;w++){
+      const s=addDays(o.dt,w*7),end=addDays(s,len-1),g=len>1?'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)+w:undefined;
+      for(let k=0;k<len;k++){const ds=addDays(s,k),x={t,n:o.n,d:0};if(g){x.g=g;x.i=k+1;x.l=len;x.e=end}(pl[ds]=pl[ds]||[]).push(x)}
+    }
+    PD=o.dt;PM=PD.slice(0,7);
+    toast(len>1?'Added for '+len+' days':wk?'Added for '+(wk+1)+' weeks':'Task added');
+  },'Add');
+};
+window.__pEdit=(d,i)=>{
+  const x=(PL()[d]||[])[i];if(!x)return;
+  const grp=x.g?[{k:'ap',l:'Apply name and time to',t:'sel',o:[['one','This day only'],['all','All '+x.l+' days']],v:'one'}]:[];
+  form('Edit task',[{k:'n',l:'Task',t:'text',r:1,v:x.n},{k:'dt',l:'Date',t:'date',v:d,r:1},{k:'t',l:'Time (optional)',t:'text',v:x.t||''},...grp],o=>{
+    const t=normT(o.t),pl=PL();
+    if(x.g&&o.ap==='all'){Object.keys(pl).forEach(k=>pl[k].forEach(y=>{if(y.g===x.g){y.n=o.n;y.t=t}}))}
+    else{x.n=o.n;x.t=t;
+      if(o.dt!==d){pl[d].splice(i,1);if(!pl[d].length)delete pl[d];if(x.g){delete x.g;delete x.i;delete x.l;delete x.e}(pl[o.dt]=pl[o.dt]||[]).push(x);PD=o.dt;PM=PD.slice(0,7)}}
+  },'Save');
+};
+window.__pDel=(d,i)=>{
+  const x=(PL()[d]||[])[i];if(!x)return;
+  if(x.g){
+    form('Delete “'+x.n+'”',[{k:'s',l:'Delete',t:'sel',o:[['one','This day only'],['all','All '+x.l+' days']],v:'one'}],o=>{
+      const pl=PL();
+      if(o.s==='all')Object.keys(pl).forEach(k=>{pl[k]=pl[k].filter(y=>y.g!==x.g);if(!pl[k].length)delete pl[k]});
+      else{pl[d].splice(i,1);if(!pl[d].length)delete pl[d]}
+    },'Delete');
+  }else ask('Delete “'+x.n+'”?',()=>{const pl=PL();pl[d].splice(i,1);if(!pl[d].length)delete pl[d];save();render()});
+};
+
+/* ---------- Home: next 7 days ---------- */
+function n7Card(){
+  const pl=PL(),rows=[],seen=new Set();
+  for(let k=1;k<=7;k++){const d=td(k);(pl[d]||[]).forEach((x,i)=>{if(x.g){if(seen.has(x.g))return;seen.add(x.g)}rows.push({d,x,i})})}
+  rows.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:tcmp(a,b));
+  const show=rows.slice(0,6);
+  return mk('card n7',`<div class="row sp hd"><h3>${I('calendar')}Next 7 days</h3><button class="chip sm" onclick="__pOpen(td())">Planner</button></div>
+  ${show.map(o=>{const x=o.x,meta=[x.l>1?(x.i>1?'Day '+x.i+' of '+x.l:x.l+' days')+(x.e?' · until '+fmtShort(x.e):''):'',x.t].filter(Boolean).join(' · ');
+    return`<button class="pdr" onclick="__pOpen('${o.d}')"><div class="dd"><span>${wdShort(o.d)}</span><b>${+o.d.slice(8)}</b></div><div class="pm"><div class="ln"><span class="tx3"><b>${e(x.n)}</b></span></div>${meta?`<div class="sub">${e(meta)}</div>`:''}</div>${x.l>1?`<span class="tag">${x.l} days</span>`:''}</button>`}).join('')||'<div class="sub" style="margin:8px 0 4px">Nothing scheduled this week. Pick any date in the planner.</div>'}
+  ${rows.length>6?`<div class="sub more">+${rows.length-6} more in the planner</div>`:''}
+  <div class="row wrap" style="margin-top:8px"><button class="btn s" onclick="__pAdd(td(1))">${I('plus')} Schedule</button></div>`);
+}
+
+/* ---------- Care: editable guide, optional tips, pick-your-steps templates ---------- */
+const GUIDE=['Order: cleanser, serum, moisturizer, sunscreen (thin to thick).','Sunscreen every morning, SPF 30–50, reapply every 2–3 hours outdoors.','Add only one new active at a time; patch test behind the ear for 24–48 hours.','Retinoids at night, start with 2 nights a week; do not combine with strong acids on the same night.','Wash at most twice a day with lukewarm water.','Exfoliate 1–3 times a week by skin type; face masks 1–2 times a week.','Change your pillowcase weekly and keep hands off pimples.','Sleep 7–8 hours and drink enough water.','See a dermatologist for cystic acne, a sudden rash, or a changing mole.'];
+const careS=()=>{S.care=S.care||{};return S.care};
+window.careGuideCard=function(){
+  const c=careS(),L=Array.isArray(c.guide)?c.guide:[];
+  return`<div class="card"><div class="row sp hd"><h3>${I('note')}My routine guide</h3><button class="ic" aria-label="Add line" onclick="__cgAdd()">${I('plus')}</button></div>
+  <div class="sub">Your own rules and reminders. Nothing here is fixed: edit, delete or add anything.</div>
+  ${L.map((x,i)=>`<div class="cgl"><div class="tx2">${e(x)}</div><button class="ic" aria-label="Edit" onclick="__cgEdit(${i})">${I('pencil')}</button><button class="ic" aria-label="Delete" onclick="D('care.guide',${i})">${I('x')}</button></div>`).join('')||'<div class="sub" style="margin:8px 0">Empty. Write your own, or load a suggested guide and edit it.</div>'}
+  <div class="row wrap" style="margin-top:8px"><button class="chip" onclick="__cgLoad()">Load suggested guide</button></div>
+  <div class="dh" style="margin-top:14px">Ready-made routines</div>
+  <div class="sub" style="margin:4px 0 8px">Tap one, then choose which steps to add. Every step stays editable. Skin type now: <b>${e(c.type||'—')}</b></div>
+  <div class="row wrap">${[...Object.keys(SKIN_T),'Add-ons'].map(k=>`<button class="chip" onclick="__cgTpl('${k}')">${k}</button>`).join('')}</div></div>`;
+};
+window.__cgAdd=()=>form('Add guide line',[{k:'x',l:'Line',t:'area',rows:3,r:1}],o=>{const c=careS();c.guide=Array.isArray(c.guide)?c.guide:[];c.guide.push(o.x)},'Add');
+window.__cgEdit=i=>{const c=careS();if(!c.guide||c.guide[i]==null)return;form('Edit guide line',[{k:'x',l:'Line',t:'area',rows:3,r:1,v:c.guide[i]}],o=>{c.guide[i]=o.x},'Save')};
+window.__cgLoad=()=>ask('Add the suggested guide lines? Your own lines stay.',()=>{const c=careS();c.guide=Array.isArray(c.guide)?c.guide:[];let n=0;GUIDE.forEach(g=>{if(!c.guide.includes(g)){c.guide.push(g);n++}});save();render();toast(n+' line'+(n===1?'':'s')+' added')},'Yes, add');
+window.__cgTpl=k=>{
+  const L=k==='Add-ons'?CARE_EXTRA:SKIN_T[k];if(!L)return;
+  form('Add '+k+' steps',[{k:'p',l:'Untick what you do not want',t:'multi',o:L.map((s,i)=>[String(i),s.n+' · '+(s.w==='AM'?'Morning':s.w==='PM'?'Night':'Anytime')+' · '+repTxt(s.r)]),v:L.map((s,i)=>String(i))}],o=>{
+    const c=careS();let n=0;
+    (o.p||[]).forEach(ix=>{const s=L[+ix];if(s&&!c.steps.some(x=>x.n.toLowerCase()===s.n.toLowerCase()&&x.w===s.w)){c.steps.push(JSON.parse(JSON.stringify(s)));n++}});
+    if(n&&k!=='Add-ons')c.type=k;
+    toast(n?n+' step'+(n===1?'':'s')+' added. Tap any step to edit it.':'Nothing new to add');
+  },'Add selected');
+};
+window.careTipsCard=function(){
+  const c=careS(),hid=Array.isArray(c.hid)?c.hid:[];
+  if(c.tipsOff)return`<div class="card"><div class="row sp hd"><h3>${I('bulb')}Smart tips</h3><button class="chip sm" onclick="__ctOff(0)">Turn on</button></div><div class="sub">Off. Nothing is suggested to you.</div></div>`;
+  const all=careTips(),tips=all.filter(t=>!hid.includes(t));
+  return`<div class="card"><div class="row sp hd"><h3>${I('bulb')}Smart tips</h3><button class="chip sm" onclick="__ctOff(1)">Turn off</button></div>
+  ${tips.map((t,i)=>`<div class="tipx"><div class="lnk">${e(t)}</div><button class="ic" aria-label="Hide this tip" onclick="__ctHide(${i})">${I('x')}</button></div>`).join('')||'<div class="sub" style="margin-top:6px">No tips right now.</div>'}
+  ${hid.length?`<button class="chip sm" style="margin-top:6px" onclick="__ctReset()">Show ${hid.length} hidden</button>`:''}</div>`;
+};
+window.__ctOff=v=>{careS().tipsOff=v?1:0;save();render()};
+window.__ctHide=i=>{const c=careS(),hid=Array.isArray(c.hid)?c.hid:(c.hid=[]),t=careTips().filter(x=>!hid.includes(x))[i];if(t){hid.push(t);c.hid=hid.slice(-60);save();render()}};
+window.__ctReset=()=>{careS().hid=[];save();render()};
+
+/* ---------- render hook ---------- */
+const _r=render;
+function navFix(){
+  const nav=document.getElementById('nav');if(!nav)return;
+  [...nav.querySelectorAll('button')].forEach((b,i)=>{const t=(TABS[i]||[])[2];if(t){b.setAttribute('aria-label',t);b.title=t}b.style.setProperty('--k',i)});
+}
+render=function(){
+  _r.apply(this,arguments);
+  try{
+    if(!S)return;
+    S.qa=S.qa||{};
+    if(!S.qa.mig12){S.qa.mig12=1;S.qa.hide=Array.isArray(S.qa.hide)?S.qa.hide:[];if(!S.qa.hide.includes('thought'))S.qa.hide.push('thought');try{save()}catch(x){}}
+    const cols=document.querySelector('#app .cols');
+    if(cols&&tab==='dash'){
+      const hide=Array.isArray(S.qa.hide)?S.qa.hide:[];
+      if(!hide.includes('n7')){const plan=[...cols.children].find(c=>H3(c)==='Today’s plan'),c=n7Card();cols.insertBefore(c,plan?plan.nextSibling:(cols.children[4]||null))}
+      if(hide.includes('thought'))[...cols.children].forEach(c=>{if(/thought of the day/i.test(c.textContent.slice(0,40)))c.remove()});
+    }
+    navFix();
+  }catch(x){}
+};
+
+/* ---------- phone: nav opens with the + button ---------- */
+const syncFab=()=>{const f=document.getElementById('fab');document.body.classList.toggle('fabopen',!!(f&&f.classList.contains('open')))};
+['click','pointerdown','keydown','touchend'].forEach(ev=>document.addEventListener(ev,()=>{setTimeout(syncFab,0);setTimeout(syncFab,60)},true));
+(function(){const nav=document.getElementById('nav');if(!nav)return;
+  nav.addEventListener('pointerdown',ev=>ev.stopPropagation());
+  nav.addEventListener('click',ev=>{if(ev.target.closest('button')){const f=document.getElementById('fab');if(f)f.classList.remove('open');setTimeout(syncFab,0)}});
+})();
+navFix();
+})();
+
+</script>
 <script id="v9js">
 /* ===== v9: lean motion engine + spring physics + stability ===== */
 (function(){
@@ -4164,7 +4420,7 @@ function navPlace(inst){
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>navPlace(true),120)});
 
 /* ---- page entrance (cannot get stuck: nothing is hidden by default) ---- */
-const ORDER=['dash','study','gym','int','set'];let lastKey=null,lastIdx=-1;
+const ORDER=['dash','plan','study','gym','int','set'];let lastKey=null,lastIdx=-1;
 const keyNow=()=>tab+'|'+SEL+'|'+gs;
 function enterAnim(){
   if(RM)return;
