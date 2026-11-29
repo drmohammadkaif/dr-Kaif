@@ -11,14 +11,15 @@ jobs:
           node-version: 22
       - name: Worker tests
         run: node --test tests/worker.test.mjs
-      - name: App script is valid JavaScript
+      - name: App scripts are valid JavaScript
         run: |
           node -e "
           const fs=require('fs');
           const html=fs.readFileSync('public/index.html','utf8');
-          const m=html.match(/<script>([\s\S]*)<\/script>/);
-          if(!m) throw new Error('script not found');
-          new (require('vm').Script)(m[1]);
+          const re=/<script(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/g;
+          let m,n=0;
+          while((m=re.exec(html))){ new (require('vm').Script)(m[1]); n++; }
+          if(!n) throw new Error('no script found');
           JSON.parse(fs.readFileSync('public/manifest.webmanifest','utf8'));
-          console.log('OK');
+          console.log('OK, checked '+n+' scripts');
           "

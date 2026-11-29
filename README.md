@@ -7,6 +7,36 @@ Everything is already inside this folder. You do not need to edit any file.
 
 ---
 
+## Upgrading from an older version (version 2)
+
+You already have the GitHub repository, the Codespace and the Cloudflare Worker. Nothing to set up again.
+
+1. Open your repository in **Codespaces**.
+2. Drag this new `dr-kaif.zip` into the file list on the left (it replaces nothing yet, it just appears).
+3. Open the **Terminal** and run this one line:
+
+```bash
+unzip -o dr-kaif.zip && rm dr-kaif.zip && git add -A && git commit -m "Dr. Kaif v2 upgrade" && git push
+```
+
+4. Cloudflare sees the push and publishes the new version by itself (about 1 minute). Your link, your database and your sync code stay exactly the same.
+5. On your phone: open the app once while online. It says **App updated. Reloading…** and you have the new version.
+
+Your data is safe: the new version reads the data already saved on your phone and in your cloud sync.
+If `git push` says the remote has new changes, run `git pull --rebase` first and then `git push`.
+
+### What is new in version 2
+
+- Meals, combos, supplements, logs: **edit (pencil) and delete (X) are always visible**; tap a row to edit; **Undo** after every delete.
+- **Customize** (Settings) and the **+ button**: build your own checkmarks, counters, numbers and notes; choose what the + menu shows; hide Home cards.
+- New Home cards: readiness, today's plan, mood, sleep chart, brain dump, weekly insights, clinical toolkit (MAP, anion gap, CrCl, drip rate, GCS, QTc and more), weekly recap.
+- Study: "Where your time went" chart and flashcard review forecast, mnemonics vault.
+- Accent colours, a real dark mode, Lite mode for older phones.
+- Much faster (Home is about 7 times faster with years of data), smoother animations, and many small fixes.
+- New icon and colours.
+
+---
+
 ## What you need (all free)
 
 - A GitHub account
