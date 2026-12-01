@@ -13,5 +13,6 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "dr-kaif-db" }
   ],
+  "triggers": { "crons": ["* * * * *"] },
   "observability": { "enabled": true }
 }

@@ -10,7 +10,7 @@ jobs:
         with:
           node-version: 22
       - name: Worker tests
-        run: node --test tests/worker.test.mjs
+        run: node --test tests/worker.test.mjs tests/push.test.mjs
       - name: App scripts are valid JavaScript
         run: |
           node -e "

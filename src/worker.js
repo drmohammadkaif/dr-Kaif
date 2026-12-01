@@ -5,6 +5,8 @@
 // Privacy: the app encrypts your data on your device (AES-GCM) before uploading. This server only
 // ever stores encrypted text and a hash of your secret, so it cannot read your data.
 
+import { initPush, vapidKeys, handlePush, runDue } from './push.js';
+
 const JSON_HEADERS = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: JSON_HEADERS });
 const text = (body, status = 200) => new Response(body, { status, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
@@ -47,6 +49,10 @@ async function handleApi(request, env, url) {
   if (path === '/api/health') return json({ ok: true, time: Date.now(), app: 'dr-kaif' });
 
   await init(env);
+  if (path === '/api/push/key' && method === 'GET') {
+    const k = await vapidKeys(env);
+    return json({ key: k.pub });
+  }
   const uid = await authUser(request);
   if (!uid) return json({ error: 'unauthorized' }, 401);
 
@@ -116,12 +122,20 @@ async function handleApi(request, env, url) {
     }
   }
 
+  // ---- background alerts (web push) ----
+  if (path.startsWith('/api/push')) {
+    await initPush(env);
+    const r = await handlePush(request, env, url, uid, url.hostname);
+    if (r) return r;
+  }
+
   // ---- delete everything for this user ----
   if (path === '/api/all' && method === 'DELETE') {
     await env.DB.batch([
       env.DB.prepare('DELETE FROM docs WHERE id = ?').bind(uid),
       env.DB.prepare('DELETE FROM media WHERE uid = ?').bind(uid),
     ]);
+    try { await initPush(env); await env.DB.batch([env.DB.prepare('DELETE FROM push_subs WHERE uid = ?').bind(uid), env.DB.prepare('DELETE FROM push_events WHERE uid = ?').bind(uid)]); } catch { /* alerts were never turned on */ }
     return json({ ok: true });
   }
 
@@ -140,5 +154,9 @@ export default {
     }
     // Everything else is a static file (normally served directly by Cloudflare without running this code).
     return env.ASSETS ? env.ASSETS.fetch(request) : new Response('Not found', { status: 404 });
+  },
+  // Runs every minute (see wrangler.jsonc) and sends due alerts.
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(runDue(env, 'dr-kaif').catch(() => {}));
   },
 };

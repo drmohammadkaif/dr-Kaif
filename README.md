@@ -7,7 +7,7 @@ Everything is already inside this folder. You do not need to edit any file.
 
 ---
 
-## Upgrading from an older version (version 3)
+## Upgrading from an older version (version 5)
 
 You already have the GitHub repository, the Codespace and the Cloudflare Worker. Nothing to set up again.
 
@@ -16,7 +16,7 @@ You already have the GitHub repository, the Codespace and the Cloudflare Worker.
 3. Open the **Terminal** and run this one line:
 
 ```bash
-unzip -o dr-kaif.zip && rm dr-kaif.zip && git add -A && git commit -m "Dr. Kaif v3 upgrade" && git push
+unzip -o dr-kaif.zip && rm dr-kaif.zip && git add -A && git commit -m "Dr. Kaif v5 upgrade" && git push
 ```
 
 4. Cloudflare sees the push and publishes the new version by itself (about 1 minute). Your link, your database and your sync code stay exactly the same.
@@ -25,7 +25,21 @@ unzip -o dr-kaif.zip && rm dr-kaif.zip && git add -A && git commit -m "Dr. Kaif 
 Your data is safe: the new version reads the data already saved on your phone and in your cloud sync.
 If `git push` says the remote has new changes, run `git pull --rebase` first and then `git push`.
 
-### What is new in version 3
+### What is new in version 5
+- **Study hierarchy**: Subject → Topic → Sub-topic. Revision (Read, R1, R2, R3) happens at the deepest level you have: sub-topics if a topic has them, otherwise the topic, otherwise the subject itself. Everything is optional and editable (rename, reorder with the arrows in edit mode, delete, add more). Paste a list with indented lines (or lines starting with "-") to create sub-topics in one go. Old data keeps working; nothing is lost if you add or remove sub-topics.
+
+### Earlier: version 4
+
+- **Edit mode (pen icon in the navigation).** Turn it on and every card shows a pin (other tabs) or move and hide buttons (Home). You choose exactly what Home shows. Turn it off and the buttons disappear.
+- **No splash screen.** The app opens straight to Home.
+- **Navigation stays beside the + button** on phones, same small size, no extra tap.
+- **iPad and laptop layout rebuilt** with a grid that packs cards without gaps or overlap in every browser.
+- **Planner v2:** month, week and agenda views, categories, notes, duration, reminders; send any task to Google Calendar or your phone calendar (.ics); alarms and timers.
+- **Settings → Sounds & alerts:** choose tones for reminders, alarms, focus end and workout rest, focus background sound, volume.
+- **Missed alerts** are listed on Home and in the Planner.
+- **Alerts when the app is closed (Web Push).** Needs cloud sync. The Worker now has a once-a-minute schedule and creates its own push key automatically.
+
+### What was new in version 3
 
 - **Planner tab** (calendar icon): Monday-first month calendar, tasks on any date, optional time, multi-day tasks and weekly repeat. Home shows **Next 7 days**.
 - **Icon-only navigation.** No logo anywhere. On phones the bar is hidden and opens from the **+** button with an animation; no bottom strip.
