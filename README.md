@@ -7,7 +7,7 @@ Everything is already inside this folder. You do not need to edit any file.
 
 ---
 
-## Upgrading from an older version (version 5)
+## Upgrading from an older version (version 7)
 
 You already have the GitHub repository, the Codespace and the Cloudflare Worker. Nothing to set up again.
 
@@ -16,7 +16,7 @@ You already have the GitHub repository, the Codespace and the Cloudflare Worker.
 3. Open the **Terminal** and run this one line:
 
 ```bash
-unzip -o dr-kaif.zip && rm dr-kaif.zip && git add -A && git commit -m "Dr. Kaif v5 upgrade" && git push
+unzip -o dr-kaif.zip && rm dr-kaif.zip && git add -A && git commit -m "Dr. Kaif v6 upgrade" && git push
 ```
 
 4. Cloudflare sees the push and publishes the new version by itself (about 1 minute). Your link, your database and your sync code stay exactly the same.
@@ -25,7 +25,15 @@ unzip -o dr-kaif.zip && rm dr-kaif.zip && git add -A && git commit -m "Dr. Kaif 
 Your data is safe: the new version reads the data already saved on your phone and in your cloud sync.
 If `git push` says the remote has new changes, run `git pull --rebase` first and then `git push`.
 
-### What is new in version 5
+### What is new in version 7
+- Works fully offline and online: the page, icons and the Google font are now all saved on the phone (the font is saved the first time you open the app online). Changes made offline stay on the device and sync when the internet returns.
+
+### Earlier: version 6
+- **Import from AI** (Food tab and Settings): copy the ready prompt, give it to ChatGPT or Claude, paste the JSON answer (or load the file). You see a preview with tick boxes, nothing is added until you tap Add, and "Undo last import" brings everything back.
+- **Weekly meal plan** on the Food tab: pick a day, log a meal or the whole day in one tap, see macros against your targets, edit or delete anything.
+- **Grocery list** with ticks, editable.
+
+### Earlier: version 5
 - **Study hierarchy**: Subject → Topic → Sub-topic. Revision (Read, R1, R2, R3) happens at the deepest level you have: sub-topics if a topic has them, otherwise the topic, otherwise the subject itself. Everything is optional and editable (rename, reorder with the arrows in edit mode, delete, add more). Paste a list with indented lines (or lines starting with "-") to create sub-topics in one go. Old data keeps working; nothing is lost if you add or remove sub-topics.
 
 ### Earlier: version 4

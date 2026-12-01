@@ -925,6 +925,17 @@ body.em .cols>.card:not(.hscore):not(.emb):not(.emonly){padding-top:44px!importa
 .sbi input.q{font-size:15px}
 .mvb{width:28px;height:28px;padding:0}
 .mvb[disabled]{opacity:.25}
+/* v16: weekly meal plan + import */
+.wpm{padding:10px 0;border-top:1px solid var(--line)}
+.wpm .tx2{margin-top:2px;line-height:1.4}
+.wpt{margin-top:10px;padding-top:6px;border-top:1px solid var(--line)}
+#imp{position:fixed;inset:0;z-index:250;background:#0b0c0fb3;display:grid;place-items:center;padding:16px;overflow:auto}
+#imp .impb{background:var(--card,#fff);color:var(--ink);border-radius:24px;padding:18px;width:min(560px,100%);max-height:calc(100dvh - 32px);overflow:auto;box-shadow:0 30px 80px #0008}
+html.dark #imp .impb{background:#16181D}
+#imp textarea{width:100%;font-size:14px}
+.imr{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.imr input{width:20px;height:20px;margin-top:2px;accent-color:var(--coral);flex:none}
+.wpd .chip{padding:7px 12px}
 </style>
 </head>
 <body>
@@ -4981,6 +4992,213 @@ document.addEventListener('click',ev=>{
 },true);
 window.__emShow=k=>{const h=hm();h.hide=h.hide.filter(x=>x.k!==k);save();render()};
 window.__emShowQ=k=>{S.qa.hide=(S.qa.hide||[]).filter(x=>x!==k);save();render()};
+})();
+
+</script>
+<script id="v16js">
+/* v16: Weekly meal plan + grocery list + "Import from AI" */
+(function(){
+const MEALS_OK=['Breakfast','Lunch','Snack','Dinner','Post-workout'];
+const DN=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const qf=q=>String(Math.round((+q||0)*100)/100);
+const num=(x,lo,hi)=>{x=+x;return isFinite(x)?Math.min(hi,Math.max(lo,x)):0};
+const WP=()=>{if(!S.wp||typeof S.wp!=='object'||!Array.isArray(S.wp.days))S.wp={n:'',tg:null,days:[]};return S.wp};
+const GL=()=>{if(!Array.isArray(S.gl))S.gl=[];return S.gl};
+const fdOf=n=>S.foods.find(x=>x.n===n)||S.foods.find(x=>String(x.n).toLowerCase()===String(n).toLowerCase());
+const mealMac=m=>{let p=0,c=0,f=0,k=0,r=0;(m.items||[]).forEach(it=>{const fd0=fdOf(it.f);if(!fd0)return;const q=+it.q||1;p+=fd0.p*q;c+=fd0.c*q;f+=fd0.f*q;k+=fd0.k*q;r+=fd0.r*q});return{p,c,f,k,r}};
+const dayMac=d=>(d.meals||[]).reduce((a,m)=>{const x=mealMac(m);return{p:a.p+x.p,c:a.c+x.c,f:a.f+x.f,k:a.k+x.k,r:a.r+x.r}},{p:0,c:0,f:0,k:0,r:0});
+const todayName=()=>DN[(new Date().getDay()+6)%7];
+let WD=-1;
+const curDay=()=>{const w=WP();if(!w.days.length)return -1;if(WD<0||WD>=w.days.length){const i=w.days.findIndex(x=>x.d===todayName());WD=i>=0?i:0}return WD};
+const rng=a=>Array.isArray(a)?(a[0]===a[1]?a[0]:a[0]+'–'+a[1]):a;
+const normMeal=m=>MEALS_OK.find(x=>x.toLowerCase()===String(m).toLowerCase())||'Snack';
+
+/* ---- plan card ---- */
+function wpCard(){
+  const w=WP();
+  const imp=`<button class="chip" onclick="impOpen()">${I('sparkle')} Import from AI</button>`;
+  if(!w.days.length)return`<div class="card"><h3>${I('calendar')} Weekly meal plan</h3><div class="sub" style="margin-top:6px">Ask any AI for a 7-day diet, paste its answer here and the whole week appears with macros and prices. You can edit everything after.</div><div class="row" style="margin-top:10px">${imp}<button class="chip" onclick="wpNewDay()">+ Add day manually</button></div></div>`;
+  const di=curDay(),day=w.days[di],dm=dayMac(day),tg=w.tg||{},eds=ed('wp');
+  const week=w.days.reduce((a,d)=>a+dayMac(d).r,0);
+  const row=(l,v,t)=>t?bar(Math.min(1,v/(Array.isArray(t)?t[0]:t)),S.th.gym,l,`${Math.round(v)} / ${rng(t)}`):'';
+  const gap=Array.isArray(tg.k)?Math.round(tg.k[0]-dm.k):0;
+  return`<div class="card wpc">${hd(`${I('calendar')} ${e(w.n||'Weekly meal plan')}`,`wpMealForm(${di})`,`${imp}`,'wp')}
+  <div class="row wrap wpd" style="margin:8px 0 4px">${w.days.map((x,i)=>`<button class="chip ${i===di?'on':''}" onclick="WDset(${i})">${e(x.d.slice(0,3))}${x.d===todayName()?' •':''}</button>`).join('')}${eds?`<button class="chip" onclick="wpNewDay()">+ Day</button>`:''}</div>
+  ${eds?`<div class="row" style="gap:6px;margin:4px 0"><input class="q" value="${e(day.d)}" onchange="P('wp.days.${di}.d',this.value,1)" aria-label="Day name"><button class="ic" onclick="wpDelDay(${di})" aria-label="Delete day">${I('x')}</button></div>`:''}
+  ${(day.meals||[]).map((m,mi)=>{const mm=mealMac(m),miss=(m.items||[]).filter(it=>!fdOf(it.f));return`<div class="wpm"><div class="row sp" style="flex-wrap:nowrap"><b>${e(m.m)}</b><span class="sub">${Math.round(mm.p)}P · ${Math.round(mm.k)} kcal · ₹${Math.round(mm.r)}</span></div>
+    <div class="tx2">${(m.items||[]).map(it=>`${(+it.q||1)!==1?qf(it.q)+' × ':''}${e(it.f)}`).join(' + ')||'<span class="sub">empty</span>'}</div>
+    ${miss.length?`<div class="sub" style="color:#DC2626">Not in My foods: ${miss.map(x=>e(x.f)).join(', ')}</div>`:''}
+    <div class="row" style="margin-top:6px"><button class="btn s" onclick="wpLog(${di},${mi})">+ Log</button>${eds?`<button class="ic" onclick="wpMealForm(${di},${mi})" aria-label="Edit">${I('pencil')}</button><button class="ic" onclick="wpDelMeal(${di},${mi})" aria-label="Delete">${I('x')}</button>`:''}</div></div>`}).join('')||'<div class="sub">No meals this day. Tap + to add.</div>'}
+  <div class="wpt">${row('Calories',dm.k,tg.k)||`<div class="sub">${Math.round(dm.k)} kcal</div>`}${row('Protein',dm.p,tg.p)}${row('Carbs',dm.c,tg.c)}${row('Fat',dm.f,tg.f)}
+  <div class="sub" style="margin-top:6px">Day total ₹${Math.round(dm.r)}${tg.b?' (budget ₹'+rng(tg.b)+')':''} · week ≈ ₹${Math.round(week)}${gap>150?` · <b style="color:#DC2626">${gap} kcal below target</b>, add a bigger portion or a shake`:''}</div></div>
+  <div class="row" style="margin-top:10px"><button class="chip" onclick="wpLogDay(${di})">Log whole day</button>${S.impUndo?`<button class="chip" onclick="impUndo()">Undo last import</button>`:''}${eds?`<button class="chip" onclick="wpName()">Rename plan</button><button class="chip" onclick="wpDel()">Delete plan</button>`:''}</div></div>`;
+}
+window.WDset=i=>{WD=i;render()};
+window.wpLog=function(di,mi){
+  const m=WP().days[di].meals[mi];let n=0;
+  (m.items||[]).forEach(it=>{const f=fdOf(it.f);if(!f)return;const q=+it.q||1;S.fl.push({d:td(),n:f.n,q,p:f.p*q,c:f.c*q,f:f.f*q,k:f.k*q,r:f.r*q,meal:normMeal(m.m)});n++});
+  if(!n){toast('Nothing to log: foods missing in My foods');return}
+  const x=mealMac(m);fd(`Logged ${m.m} from plan (${Math.round(x.p)}g P)`);toast(`${I('bowl')} ${e(m.m)} logged · ${Math.round(x.k)} kcal`);chk();save();render();
+};
+window.wpLogDay=function(di){const d=WP().days[di];let n=0;(d.meals||[]).forEach(m=>(m.items||[]).forEach(it=>{const f=fdOf(it.f);if(!f)return;const q=+it.q||1;S.fl.push({d:td(),n:f.n,q,p:f.p*q,c:f.c*q,f:f.f*q,k:f.k*q,r:f.r*q,meal:normMeal(m.m)});n++}));if(!n){toast('Nothing to log');return}fd(`Logged ${d.d} plan`);toast(`${I('bowl')} Whole day logged`);chk();save();render()};
+window.wpMealForm=function(di,mi){
+  const d=WP().days[di],m=mi!=null?d.meals[mi]:{m:'Snack',items:[]};
+  form(mi!=null?'Edit meal':'Add meal to '+d.d,[
+    {k:'m',l:'Meal',t:'sel',o:MEALS_OK,v:normMeal(m.m)},
+    {k:'it',l:'Foods, one per line, like “2 × Egg (1)”. Names must exist in My foods.',t:'area',rows:6,v:(m.items||[]).map(it=>`${qf(it.q||1)} × ${it.f}`).join('\n')}
+  ],o=>{
+    const items=[],bad=[];
+    String(o.it||'').split('\n').map(x=>x.trim()).filter(Boolean).forEach(l=>{
+      const mt=l.match(/^(\d*\.?\d+)\s*[x×*]\s*(.+)$/i),q=mt?+mt[1]:1,nm=(mt?mt[2]:l).trim(),f=fdOf(nm);
+      if(f)items.push({f:f.n,q:q||1});else bad.push(nm);
+    });
+    const rec={m:o.m,items};if(mi!=null)d.meals[mi]=rec;else(d.meals=d.meals||[]).push(rec);
+    if(bad.length)setTimeout(()=>toast('Not in My foods, skipped: '+bad.join(', ')),300);
+  },mi!=null?'Save':'Add');
+};
+window.wpDelMeal=(di,mi)=>ask('Delete this meal from the plan?',()=>{WP().days[di].meals.splice(mi,1);save();render()});
+window.wpNewDay=function(){form('Add day',[{k:'d',l:'Day name',t:'text',r:1,v:DN[WP().days.length%7]||''}],o=>{WP().days.push({d:o.d,meals:[]});WD=WP().days.length-1},'Add')};
+window.wpDelDay=di=>ask(`Delete “${WP().days[di].d}” from the plan?`,()=>{WP().days.splice(di,1);WD=-1;save();render()});
+window.wpName=()=>form('Rename plan',[{k:'n',l:'Plan name',t:'text',r:1,v:WP().n}],o=>{WP().n=o.n},'Save');
+window.wpDel=()=>ask('Delete the whole weekly plan? (Your foods and logs stay.)',()=>{S.wp={n:'',tg:null,days:[]};WD=-1;save();render()});
+
+/* ---- grocery ---- */
+function glCard(){
+  const g=GL();if(!g.length&&!(S.wp&&S.wp.days&&S.wp.days.length))return'';
+  const eds=ed('gl'),done=g.filter(x=>x.x).length;
+  return`<div class="card">${hd(`${I('bowl')} Grocery list${g.length?' · '+done+'/'+g.length:''}`,'glForm()','','gl')}
+  ${g.map((x,i)=>`<div class="cgl"><button class="chip ${x.x?'on':''}" style="flex:none" onclick="glTog(${i})" aria-label="Tick">${x.x?I('check'):I('circle')}</button><div class="tx2" style="${x.x?'text-decoration:line-through;opacity:.55':''}"><b>${e(x.n)}</b>${x.q?' · '+e(x.q):''}</div>${eds?`<button class="ic" onclick="glForm(${i})">${I('pencil')}</button><button class="ic" onclick="D('gl',${i})">${I('x')}</button>`:''}</div>`).join('')||'<div class="sub">Add what you need to buy this week.</div>'}
+  ${done?`<div class="row" style="margin-top:8px"><button class="chip" onclick="glClear()">Clear ticks</button></div>`:''}</div>`;
+}
+window.glTog=i=>{GL()[i].x=GL()[i].x?0:1;save();render()};
+window.glClear=()=>{GL().forEach(x=>x.x=0);save();render()};
+window.glForm=function(i){const x=i!=null?GL()[i]:{n:'',q:''};form(i!=null?'Edit item':'Add grocery item',[{k:'n',l:'Item',t:'text',r:1,v:x.n},{k:'q',l:'Quantity (optional)',t:'text',v:x.q}],o=>{if(i!=null){x.n=o.n;x.q=o.q}else GL().push({n:o.n,q:o.q,x:0})},i!=null?'Save':'Add')};
+
+/* ---- food tab hook ---- */
+const _food=food;
+food=function(){
+  const h=_food.apply(this,arguments),k='<div class="card"><div class="row sp"><h3>Budget</h3>',ins=wpCard()+glCard();
+  const i=h.indexOf(k);return i<0?h+ins:h.slice(0,i)+ins+h.slice(i);
+};
+
+/* ---- AI prompt ---- */
+function promptText(){
+  const m=S.me||{};
+  return `You are my diet planner. Make a 7-day Indian meal plan for me and reply with ONE JSON object only (no explanation, no markdown fences).
+
+MY DETAILS (edit before sending): weight ${m.wt||'?'} kg, height ${m.ht||'?'} cm, goal: [muscle gain / fat loss / maintain], target weight [__] kg, diet: [eggs + chicken / veg / ...], daily budget: Rs [__], target per day: [__] kcal, [__] g protein.
+
+RULES
+- "foods": every food used in the plan, with nutrition for ONE serving exactly as named, e.g. "Rice cooked 100g", "Egg (1)", "Roti (1)". Fields: n (name+serving), p protein g, c carbs g, f fat g, k kcal, r price in Rs, v 1 if vegetarian else 0.
+- "plan.days": Monday to Sunday. Each day has "meals". Each meal has "m" (one of Breakfast, Lunch, Snack, Dinner, Post-workout) and "items": [{"f": food name exactly as in foods, "q": number of servings}].
+- "plan.tg": daily targets as [min,max]: k kcal, p protein, c carbs, f fat, b budget in Rs.
+- "grocery": weekly shopping list [{"n":"Eggs","q":"24 pieces"}].
+- Make sure the daily totals really reach the target calories.
+- Optional: "profile": {"wt":kg,"ht":cm,"bud":monthly food budget in Rs}.
+
+FORMAT
+{"dr_kaif":1,"profile":{"wt":0,"ht":0,"bud":0},"foods":[{"n":"Oats 60g","p":8,"c":40,"f":4,"k":233,"r":12,"v":1}],"plan":{"n":"7-day plan","tg":{"k":[2700,2850],"p":[130,145],"c":[330,370],"f":[70,85],"b":[150,200]},"days":[{"d":"Monday","meals":[{"m":"Breakfast","items":[{"f":"Oats 60g","q":1}]}]}]},"grocery":[{"n":"Eggs","q":"24 pieces"}]}`;
+}
+window.impCopy=function(){
+  const t=promptText();
+  const done=()=>toast('Prompt copied. Paste it in ChatGPT or Claude.');
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,()=>fallback());else fallback();
+  function fallback(){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(x){toast('Copy failed. Long-press the prompt box instead.')}a.remove()}
+};
+
+/* ---- import overlay ---- */
+let IMP=null;
+window.impOpen=function(){
+  impClose();
+  const o=document.createElement('div');o.id='imp';
+  o.innerHTML=`<div class="impb"><div class="row sp" style="flex-wrap:nowrap"><h3 style="margin:0">${I('sparkle')} Import from AI</h3><button class="ic" onclick="impClose()" aria-label="Close">${I('x')}</button></div>
+  <div class="sub" style="margin:6px 0 10px">1) Copy the prompt, 2) paste it in ChatGPT / Claude, 3) paste the answer (or load its .json / .txt file) here. You see a preview first and nothing changes until you tap Add.</div>
+  <div class="row wrap"><button class="chip" onclick="impCopy()">${I('note')} Copy AI prompt</button><label class="chip up">${I('plus')} Load file<input type="file" accept=".json,.txt,application/json,text/plain" onchange="impFile(this)"></label></div>
+  <textarea id="imp-t" rows="7" placeholder="Paste the AI answer here" style="margin-top:10px" oninput="IMPp()"></textarea>
+  <div class="row" style="margin-top:8px"><button class="btn" onclick="impCheck()">Check</button></div>
+  <div id="imp-p"></div></div>`;
+  o.addEventListener('click',ev=>{if(ev.target===o)impClose()});
+  document.body.appendChild(o);document.body.classList.add('modal-open');
+};
+window.IMPp=()=>{};
+window.impClose=function(){const o=document.getElementById('imp');if(o)o.remove();IMP=null;document.body.classList.remove('modal-open')};
+window.impFile=function(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const t=document.getElementById('imp-t');if(t){t.value=String(r.result||'');impCheck()}};r.readAsText(f)};
+function parseAI(txt){
+  let t=String(txt||'').trim();if(!t)throw new Error('Nothing pasted yet.');
+  t=t.replace(/```(?:json)?/gi,'');
+  const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<=a)throw new Error('No JSON found. Ask the AI to answer with the JSON format from the prompt.');
+  try{return JSON.parse(t.slice(a,b+1))}catch(x){throw new Error('JSON is broken ('+x.message.slice(0,60)+'). Ask the AI to resend the full JSON.')}
+}
+window.impCheck=function(){
+  const P=document.getElementById('imp-p'),ta=document.getElementById('imp-t');if(!P||!ta)return;
+  let j;try{j=parseAI(ta.value)}catch(x){P.innerHTML=`<div class="card" style="margin-top:10px;box-shadow:inset 3px 0 0 #DC2626">${e(x.message)}</div>`;IMP=null;return}
+  const R={foods:[],oldFoods:0,combos:[],plan:null,skipItems:0,grocery:[],profile:null};
+  const have=n=>S.foods.some(x=>String(x.n).toLowerCase()===String(n).toLowerCase());
+  const seen=new Set();
+  (Array.isArray(j.foods)?j.foods:[]).forEach(f=>{
+    if(!f||typeof f.n!=='string'||!f.n.trim())return;const n=f.n.trim().slice(0,80),k=n.toLowerCase();if(seen.has(k))return;seen.add(k);
+    if(have(n)){R.oldFoods++;return}
+    R.foods.push({n,p:num(f.p,0,2000),c:num(f.c,0,3000),f:num(f.f,0,2000),k:num(f.k,0,10000),r:num(f.r,0,100000),v:+f.v?1:0});
+  });
+  const known=n=>have(n)||R.foods.some(x=>x.n.toLowerCase()===String(n).toLowerCase());
+  const canon=n=>{const f=S.foods.find(x=>String(x.n).toLowerCase()===String(n).toLowerCase())||R.foods.find(x=>x.n.toLowerCase()===String(n).toLowerCase());return f?f.n:n};
+  const normItems=a=>(Array.isArray(a)?a:[]).map(it=>{if(!it||typeof it.f!=='string')return null;if(!known(it.f)){R.skipItems++;return null}return{f:canon(it.f),q:num(it.q||1,0.05,50)||1}}).filter(Boolean);
+  const pl=j.plan&&Array.isArray(j.plan.days)?j.plan:null;
+  if(pl){
+    const days=pl.days.filter(d=>d&&typeof d.d==='string').slice(0,14).map(d=>({d:d.d.trim().slice(0,30),meals:(Array.isArray(d.meals)?d.meals:[]).slice(0,12).map(m=>({m:normMeal(m&&m.m),items:normItems(m&&m.items)}))}));
+    const tgn=a=>Array.isArray(a)&&a.length&&isFinite(+a[0])?[+a[0],+(a[1]!=null?a[1]:a[0])]:(isFinite(+a)&&a!==null&&a!==''&&a!==undefined?[+a,+a]:null);
+    const tg={};['k','p','c','f','b'].forEach(k=>{const v=pl.tg&&tgn(pl.tg[k]);if(v)tg[k]=v});
+    if(days.length)R.plan={n:String(pl.n||'Weekly plan').slice(0,60),tg:Object.keys(tg).length?tg:null,days};
+  }
+  (Array.isArray(j.combos)?j.combos:[]).forEach(c=>{if(!c||typeof c.n!=='string')return;if(S.combos.some(x=>x.n.toLowerCase()===c.n.toLowerCase()))return;const it=normItems(c.items);if(it.length)R.combos.push({n:c.n.slice(0,60),meal:normMeal(c.meal),items:it})});
+  (Array.isArray(j.grocery)?j.grocery:[]).forEach(g=>{if(!g||typeof g.n!=='string'||!g.n.trim())return;if(GL().some(x=>x.n.toLowerCase()===g.n.trim().toLowerCase()))return;R.grocery.push({n:g.n.trim().slice(0,60),q:String(g.q||'').slice(0,40),x:0})});
+  if(j.profile&&typeof j.profile==='object'){
+    const pr={},m=S.me;
+    if(+j.profile.wt>=25&&+j.profile.wt<=250)pr.wt=+j.profile.wt;
+    if(+j.profile.ht>=100&&+j.profile.ht<=230)pr.ht=Math.round(+j.profile.ht);
+    if(+j.profile.bud>=500&&+j.profile.bud<=100000)pr.bud=Math.round(+j.profile.bud);
+    if(Object.keys(pr).length)R.profile=pr;
+  }
+  const rows=[];
+  const row=(k,title,sub)=>rows.push(`<label class="imr"><input type="checkbox" data-k="${k}" checked><span><b>${title}</b><div class="sub">${sub}</div></span></label>`);
+  if(R.foods.length||R.oldFoods)row('foods',`Foods: ${R.foods.length} new`,R.oldFoods?`${R.oldFoods} already in your list stay as they are`:'Added to My foods with their macros and price');
+  if(R.plan)row('plan',`Weekly plan: ${R.plan.days.length} days, ${R.plan.days.reduce((a,d)=>a+d.meals.length,0)} meals`,(WP().days.length?'Replaces your current plan (undo is available). ':'')+(R.skipItems?`${R.skipItems} item(s) skipped because the food was not defined.`:'Meals can be logged in one tap.'));
+  if(R.combos.length)row('combos',`Meal combos: ${R.combos.length} new`,R.combos.map(c=>e(c.n)).join(', '));
+  if(R.grocery.length)row('grocery',`Grocery list: ${R.grocery.length} items`,'Added to your list');
+  if(R.profile){const m=S.me,t=[];if(R.profile.wt)t.push(`weight ${m.wt}→${R.profile.wt} kg`);if(R.profile.ht)t.push(`height ${m.ht}→${R.profile.ht} cm`);if(R.profile.bud)t.push(`monthly food budget ₹${m.bud}→₹${R.profile.bud}`);row('profile','Profile: '+t.join(', '),'Untick if you do not want this changed')}
+  if(!rows.length){P.innerHTML=`<div class="card" style="margin-top:10px;box-shadow:inset 3px 0 0 #DC2626">JSON was read but nothing usable was found (needs foods, plan, combos, grocery or profile).</div>`;IMP=null;return}
+  IMP=R;
+  P.innerHTML=`<div class="imv">${rows.join('')}<div class="row" style="margin-top:10px"><button class="btn" onclick="impApply()">Add selected</button><button class="chip" onclick="impClose()">Cancel</button></div></div>`;
+};
+window.impApply=function(){
+  const R=IMP;if(!R)return;
+  const on=k=>{const c=document.querySelector('#imp-p input[data-k="'+k+'"]');return c&&c.checked};
+  S.impUndo={t:Date.now(),foods:JSON.parse(JSON.stringify(S.foods)),combos:JSON.parse(JSON.stringify(S.combos)),wp:S.wp?JSON.parse(JSON.stringify(S.wp)):null,gl:JSON.parse(JSON.stringify(GL())),me:{...S.me}};
+  const out=[];
+  if(on('foods')&&R.foods.length){R.foods.forEach(f=>S.foods.push(f));out.push(R.foods.length+' foods')}
+  if(on('plan')&&R.plan){S.wp=R.plan;WD=-1;out.push('weekly plan')}
+  if(on('combos')&&R.combos.length){R.combos.forEach(c=>S.combos.push(c));out.push(R.combos.length+' combos')}
+  if(on('grocery')&&R.grocery.length){R.grocery.forEach(g=>GL().push(g));out.push('grocery list')}
+  if(on('profile')&&R.profile)Object.assign(S.me,R.profile),out.push('profile');
+  if(!out.length){S.impUndo=null;toast('Nothing selected');return}
+  save();impClose();toast(`${I('checkc')} Added: ${out.join(', ')}`);fd('Imported from AI: '+out.join(', '));go('gym');gs='f';render();
+};
+window.impUndo=()=>ask('Undo the last import? Your foods, plan, combos, grocery list and profile go back to before it.',()=>{
+  const u=S.impUndo;if(!u)return;S.foods=u.foods;S.combos=u.combos;S.wp=u.wp||{n:'',tg:null,days:[]};S.gl=u.gl;Object.assign(S.me,u.me);S.impUndo=null;WD=-1;save();render();toast('Import undone')
+},'Yes, undo');
+
+/* ---- settings card ---- */
+const _r=render;
+render=function(){
+  _r.apply(this,arguments);
+  try{
+    if(!S||tab!=='set')return;
+    const cols=document.querySelector('#app .cols');if(!cols||cols.querySelector('.impcard'))return;
+    const d=document.createElement('div');d.className='card impcard';
+    d.innerHTML=`<h3>${I('sparkle')} Import from AI</h3><div class="sub" style="margin:6px 0 10px">Let ChatGPT or Claude build your diet plan, foods and grocery list, then paste it here. Preview first, undo anytime.</div><div class="row"><button class="chip" onclick="impOpen()">Open importer</button><button class="chip" onclick="impCopy()">Copy AI prompt</button></div>`;
+    cols.insertBefore(d,cols.children[3]||null);
+  }catch(x){}
+};
 })();
 
 </script>
